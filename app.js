@@ -8,6 +8,7 @@
   var MIN = '"Shippori Mincho", serif';
   var PEN = '"Zen Kurenaido", "Klee One", serif';
   var FUDE = '"Yuji Syuku", "Shippori Mincho", serif';
+  var GOTH = '"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", sans-serif';
 
   var PRESET = {
     shinbun: {
@@ -18,6 +19,10 @@
       t1: '兄さんへ', t2: '', date: '十一月二日 夜', sign: '静',
       body: 'この手紙が届く頃には、私はもう村にはおりません。\n毎晩、鐘の音が近くなるのです。最初は谷の向こうから、昨夜は戸口のすぐ外から。\n〔あの晩、沼で見たもの〕のことは、誰にも話してはなりません。どうか、この村へは来ないでください。'
     },
+    chat: {
+      t1: '美咲', t2: '23:58', date: '12月24日（木）', sign: '圏外',
+      body: 'ねえ、まだ起きてる？\n＞起きてるよ。どうしたの\nさっきから鐘の音がするの\n家の外から\n＞こっちは何も聞こえないけど\n今、〔窓の外〕に誰か立ってる\n＞すぐ行く。鍵かけて待ってて\nもう鍵はかけた\nなのに音が部屋の中から聞こえる'
+    },
     chousho: {
       t1: '失踪事件に関する報告書', t2: '第三号', date: '昭和九年十一月五日', sign: '霧ヶ谷村駐在所',
       body: '一、十一月一日夜半、村民〔三名〕が相次いで家を出たまま戻らず。\n一、三名の足跡は村の北、通称〔沼地〕の手前で途絶えている。\n一、家人の証言によれば、三名とも出る直前に「鐘が鳴っている」と繰り返していた。駐在の私には何も聞こえなかった。\n一、〔以下、上長の指示により削除〕'
@@ -26,7 +31,8 @@
   var LABELS = {
     shinbun: ['見出し', '小見出し', '日付', '新聞の名前'],
     tegami: ['宛名（冒頭の一行）', '（使いません）', '日付', '差出人'],
-    chousho: ['表題', '番号', '日付', '作成者']
+    chousho: ['表題', '番号', '日付', '作成者'],
+    chat: ['相手の名前', '画面の上の時刻', '日付の区切り', '電波の表示']
   };
 
   function $(id) { return document.getElementById(id); }
@@ -415,16 +421,135 @@
     dirtOver(x, y, w, h, 57, [['h', 0.5]]);
   }
 
+
+  // ---------- スマホのチャット画面 ----------
+  function rrect(x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function bubbleLines(toks, maxW) { return hLines(toks, maxW); }
+  // チャットの伏せ字＝モザイク
+  function mosaic(x, y, w, h, seed) {
+    var r = rng(seed), c = 12;
+    for (var yy = 0; yy < h; yy += c) for (var xx = 0; xx < w; xx += c) {
+      var v = 58 + Math.floor(r() * 46); ctx.fillStyle = 'rgb(' + v + ',' + (v + 4) + ',' + (v + 10) + ')';
+      ctx.fillRect(x + xx, y + yy, Math.min(c, w - xx), Math.min(c, h - yy));
+    }
+  }
+  function drawChat() {
+    var px = 200, py = 70, pw = 800, ph = 1460, r0 = 110;
+    // 本体
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
+    rrect(px, py, pw, ph, r0); ctx.fillStyle = '#16171a'; ctx.fill();
+    ctx.restore();
+    rrect(px + 4, py + 4, pw - 8, ph - 8, r0 - 4); ctx.strokeStyle = '#3a3c42'; ctx.lineWidth = 3; ctx.stroke();
+    var sx = px + 26, sy = py + 26, sw = pw - 52, sh = ph - 52;
+    ctx.save(); rrect(sx, sy, sw, sh, r0 - 26); ctx.clip();
+    var g = ctx.createLinearGradient(0, sy, 0, sy + sh); g.addColorStop(0, '#20242b'); g.addColorStop(1, '#14171c');
+    ctx.fillStyle = g; ctx.fillRect(sx, sy, sw, sh);
+    // 上の帯（時刻・電波）
+    ctx.fillStyle = '#e8e9ec'; ctx.font = '700 30px ' + GOTH; ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left'; ctx.fillText(val('t2') || '', sx + 70, sy + 52);
+    ctx.textAlign = 'right'; ctx.fillText(val('sign') || '', sx + sw - 70, sy + 52);
+    ctx.fillStyle = '#0c0d0f'; rrect(sx + sw / 2 - 90, sy + 30, 180, 44, 22); ctx.fill();
+    // 見出し（相手の名前）
+    ctx.fillStyle = '#1b1e24'; ctx.fillRect(sx, sy + 100, sw, 110);
+    ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(sx, sy + 209, sw, 1);
+    ctx.fillStyle = '#9aa0aa'; ctx.font = '500 40px ' + GOTH; ctx.textAlign = 'left'; ctx.fillText('‹', sx + 34, sy + 155);
+    ctx.fillStyle = '#f2f3f5'; ctx.font = '700 36px ' + GOTH; ctx.textAlign = 'center'; ctx.fillText(val('t1') || '', sx + sw / 2, sy + 155);
+    // 日付の区切り
+    var y = sy + 270;
+    if (val('date')) {
+      ctx.font = '500 24px ' + GOTH; var dw = ctx.measureText(val('date')).width + 44;
+      ctx.fillStyle = 'rgba(255,255,255,.10)'; rrect(sx + sw / 2 - dw / 2, y - 22, dw, 44, 22); ctx.fill();
+      ctx.fillStyle = '#b8bdc6'; ctx.textAlign = 'center'; ctx.fillText(val('date'), sx + sw / 2, y);
+      y += 60;
+    }
+    // 吹き出し
+    var lines = (val('body') || '').split('\n').filter(function (l) { return l.trim() !== ''; });
+    var fs = 32, lh = 46, maxW = sw * 0.66, bottom = sy + sh - 140;
+    ctx.font = '500 ' + fs + 'px ' + GOTH; ctx.textBaseline = 'alphabetic';
+    var items = lines.map(function (l) {
+      var me = /^[＞>]/.test(l); var t = tokens(l.replace(/^[＞>]\s*/, ''));
+      var ls = bubbleLines(t, maxW);
+      var w = 0; ls.forEach(function (ln) { var lw = 0; ln.forEach(function (k) { lw += ctx.measureText(k.c).width; }); w = Math.max(w, lw); });
+      return { me: me, ls: ls, w: w, h: ls.length * lh + 30 };
+    });
+    // 入りきらない時は古い方から隠す（下に寄せる）
+    var total = 0; items.forEach(function (it) { total += it.h + 22; });
+    var start = 0; while (total > bottom - y && start < items.length - 1) { total -= items[start].h + 22; start++; }
+    var tm = /^(\d{1,2}):(\d{2})$/.exec((val('t2') || '').trim()), times = [];
+    if (tm) { var mm = +tm[1] * 60 + +tm[2] - 1, rt = rng(51); for (var ti = items.length - 1; ti >= 0; ti--) { var m2 = (mm + 1440) % 1440; times[ti] = Math.floor(m2 / 60) + ':' + ('0' + m2 % 60).slice(-2); mm -= rt() < 0.5 ? 0 : 1 + Math.floor(rt() * 3); } }
+    for (var i = start; i < items.length; i++) {
+      var it = items[i], bw = it.w + 48, bx = it.me ? sx + sw - 40 - bw : sx + 40 + (it.me ? 0 : 0);
+      if (!it.me && (i === start || items[i - 1].me)) {
+        ctx.fillStyle = '#5b6270'; ctx.beginPath(); ctx.arc(sx + 70, y + 30, 30, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e6e8eb'; ctx.font = '700 28px ' + GOTH; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText((val('t1') || '?').slice(0, 1), sx + 70, y + 31); ctx.textBaseline = 'alphabetic'; ctx.font = '500 ' + fs + 'px ' + GOTH;
+      }
+      if (!it.me) bx = sx + 120;
+      ctx.fillStyle = it.me ? '#3d5a80' : '#2c3038';
+      rrect(bx, y, bw, it.h, 28); ctx.fill();
+      ctx.textAlign = 'left';
+      var ty = y + 15 + fs;
+      it.ls.forEach(function (ln, li) {
+        var cx = bx + 24, j = 0, by = ty + li * lh;
+        while (j < ln.length) {
+          if (ln[j].b) { var k = j, ww = 0; while (k < ln.length && ln[k].b) { ww += ctx.measureText(ln[k].c).width; k++; }
+            mosaic(cx, by - fs * 0.86, ww, fs * 1.04, 300 + i * 13 + j); cx += ww; j = k; continue; }
+          ctx.fillStyle = '#eef0f3'; ctx.fillText(ln[j].c, cx, by); cx += ctx.measureText(ln[j].c).width; j++;
+        }
+      });
+      ctx.fillStyle = '#7d838d'; ctx.font = '500 20px ' + GOTH;
+      if (it.me) { ctx.textAlign = 'right'; if (i === items.length - 1) ctx.fillText('既読', bx - 12, y + it.h - 32); if (times[i]) ctx.fillText(times[i], bx - 12, y + it.h - 8); }
+      else if (times[i]) { ctx.textAlign = 'left'; ctx.fillText(times[i], bx + bw + 12, y + it.h - 8); }
+      ctx.font = '500 ' + fs + 'px ' + GOTH;
+      y += it.h + 22;
+    }
+    // 下の入力欄
+    ctx.fillStyle = '#1b1e24'; ctx.fillRect(sx, sy + sh - 120, sw, 120);
+    ctx.fillStyle = '#2a2e36'; rrect(sx + 40, sy + sh - 96, sw - 80, 60, 30); ctx.fill();
+    ctx.fillStyle = '#6f7580'; ctx.font = '500 26px ' + GOTH; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('メッセージを入力', sx + 72, sy + sh - 66);
+    // 汚れ＝指の跡とひび
+    var d = +state.dirt, rr = rng(88);
+    if (d) {
+      for (var f = 0; f < d * 2; f++) {
+        var fx = sx + sw * (0.2 + rr() * 0.6), fy = sy + sh * (0.25 + rr() * 0.6), gr = ctx.createRadialGradient(fx, fy, 5, fx, fy, 70 + rr() * 40);
+        gr.addColorStop(0, 'rgba(255,255,255,.07)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gr; ctx.fillRect(fx - 120, fy - 120, 240, 240);
+      }
+    }
+    if (d >= 3) { ctx.fillStyle = 'rgba(0,0,0,.25)'; for (var q = 0; q < 5; q++) ctx.fillRect(sx, sy + rr() * sh, sw, 3 + rr() * 10); }
+    ctx.restore();
+    ctx.save(); rrect(px + 6, py + 6, pw - 12, ph - 12, r0 - 6); ctx.clip();
+    if (d >= 2) {
+      var rc = rng(91), ox = sx + sw * 0.72, oy = sy + sh * 0.3, n = d === 2 ? 7 : 14;
+      ctx.strokeStyle = 'rgba(235,240,245,.55)'; ctx.lineWidth = 1.6;
+      for (var c = 0; c < n; c++) {
+        var a = rc() * Math.PI * 2, len = 260 + rc() * (d === 2 ? 520 : 1000), cx2 = ox, cy2 = oy;
+        ctx.beginPath(); ctx.moveTo(ox, oy);
+        for (var s2 = 0; s2 < 6; s2++) { a += (rc() - 0.5) * 0.5; cx2 += Math.cos(a) * len / 6; cy2 += Math.sin(a) * len / 6; ctx.lineTo(cx2, cy2); }
+        ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(235,240,245,.25)'; ctx.beginPath(); ctx.arc(ox, oy, 10, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    // ガラスの照り
+    ctx.save(); rrect(sx, sy, sw, sh, r0 - 26); ctx.clip();
+    var gl = ctx.createLinearGradient(sx, sy, sx + sw, sy + sh); gl.addColorStop(0, 'rgba(255,255,255,.06)'); gl.addColorStop(0.4, 'rgba(255,255,255,0)'); ctx.fillStyle = gl; ctx.fillRect(sx, sy, sw, sh);
+    ctx.restore();
+  }
+
   // Google の書体は文字ごとに分けて配られる＝打った文字を先に読み込んでから描き直す
   var loadedKey = '';
   function ensureFonts() {
     if (!document.fonts || !document.fonts.load) return;
     var text = ['t1', 't2', 'date', 'sign', 'body'].map(val).join('') + '極秘閲覧禁止写一二三四五六七八九十〇年月日号';
-    var fam = state.kind === 'tegami' ? (state.pen === 'fude' ? FUDE : PEN) : MIN;
+    var fam = state.kind === 'tegami' ? (state.pen === 'fude' ? FUDE : PEN) : state.kind === 'chat' ? GOTH : MIN;
     var key = fam + '|' + text;
     if (key === loadedKey) return;
     loadedKey = key;
-    Promise.all([document.fonts.load('500 40px ' + fam, text), document.fonts.load('800 40px ' + MIN, text)]).then(function () {
+    Promise.all([document.fonts.load('500 40px ' + fam, text + '既読メッセージを入力‹'), document.fonts.load('700 40px ' + fam, text), document.fonts.load('800 40px ' + MIN, text)]).then(function () {
       if (loadedKey === key) realDraw();
     }, function () {});
   }
@@ -443,6 +568,7 @@
     }
     if (state.kind === 'shinbun') drawShinbun();
     else if (state.kind === 'tegami') drawTegami();
+    else if (state.kind === 'chat') drawChat();
     else drawChousho();
   }
 
@@ -451,6 +577,7 @@
     var L = LABELS[state.kind];
     $('l_t1').textContent = L[0]; $('l_t2').textContent = L[1]; $('l_date').textContent = L[2]; $('l_sign').textContent = L[3];
     $('w_t2').style.display = state.kind === 'tegami' ? 'none' : '';
+    $('hint_chat').style.display = state.kind === 'chat' ? '' : 'none';
     $('w_pen').style.display = state.kind === 'tegami' ? '' : 'none';
     $('w_mark').style.display = state.kind === 'chousho' ? '' : 'none';
   }

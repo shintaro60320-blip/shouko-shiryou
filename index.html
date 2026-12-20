@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>証拠資料メーカー｜古新聞・手紙・調書をPNGで無料｜TRPG ホラー卓</title>
-<meta name="description" content="ホラーTRPGのシナリオや卓で配る証拠資料を、文字を打つだけで画像にできる無料ツール。古新聞の切り抜き（縦書き）・手紙・調書の3種類。〔 〕で囲んだ所は黒塗り、汚れの強さと透明背景も選べます。登録不要・スマホ可・送信しません。">
+<meta name="description" content="ホラーTRPGのシナリオや卓で配る証拠資料を、文字を打つだけで画像にできる無料ツール。古新聞の切り抜き（縦書き）・手紙・調書・スマホのチャット画面の4種類。〔 〕で囲んだ所は黒塗り、汚れの強さと透明背景も選べます。登録不要・スマホ可・送信しません。">
 <meta property="og:title" content="証拠資料メーカー｜古新聞・手紙・調書をPNGで">
 <meta property="og:description" content="文字を打つだけで、ホラー卓の証拠資料の画像に。縦書きの古新聞・手紙・黒塗りの調書。透明背景でココフォリアにそのまま置けます。">
 <meta property="og:type" content="website">
@@ -14,7 +14,7 @@
 <link rel="canonical" href="https://shintaro60320-blip.github.io/shouko-shiryou/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&family=Zen+Kurenaido&family=Yuji+Syuku&family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&family=Zen+Kurenaido&family=Yuji+Syuku&family=Special+Elite&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#2a2420;--paper:#efe6d2;--red:#a3261d;--line:#cbbd9f}
 *{box-sizing:border-box}
@@ -63,13 +63,13 @@ textarea#body{min-height:170px}
 <header>
 <span class="tag">EVIDENCE · FREE</span>
 <h1>証拠資料メーカー</h1>
-<p class="lead">文字を打つだけで古新聞・手紙・調書の画像に。透明背景でココフォリアにも。無料。</p>
+<p class="lead">文字を打つだけで古新聞・手紙・調書・スマホのチャット画面の画像に。透明背景でココフォリアにも。無料。</p>
 </header>
 <main>
 <div class="panel">
   <label>資料の種類</label>
   <div class="seg" id="kind">
-    <button type="button" data-v="shinbun" aria-pressed="true">古新聞</button><button type="button" data-v="tegami" aria-pressed="false">手紙・手記</button><button type="button" data-v="chousho" aria-pressed="false">調書</button>
+    <button type="button" data-v="shinbun" aria-pressed="true">古新聞</button><button type="button" data-v="tegami" aria-pressed="false">手紙・手記</button><button type="button" data-v="chousho" aria-pressed="false">調書</button><button type="button" data-v="chat" aria-pressed="false">スマホのチャット</button>
   </div>
   <label for="t1" id="l_t1">見出し</label><input id="t1" type="text" maxlength="30">
   <div id="w_t2"><label for="t2" id="l_t2">小見出し</label><input id="t2" type="text" maxlength="30"></div>
@@ -78,6 +78,7 @@ textarea#body{min-height:170px}
     <div><label for="sign" id="l_sign">新聞の名前</label><input id="sign" type="text" maxlength="16"></div>
   </div>
   <label for="body">本文</label><textarea id="body" maxlength="400"></textarea>
+  <p class="hint" id="hint_chat" style="display:none">1行が吹き出し1つ。行の頭に「＞」を付けると自分の発言（右側）。〔 〕はモザイクになります。</p>
   <p class="hint">〔 〕で囲んだ所は黒塗りになります（例：〔沼の底〕）。改行もそのまま入ります。</p>
   <div id="w_pen"><label>筆記具</label>
   <div class="seg" id="pen"><button type="button" data-v="pen" aria-pressed="true">ペン</button><button type="button" data-v="fude" aria-pressed="false">筆</button></div></div>
