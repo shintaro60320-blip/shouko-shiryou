@@ -160,7 +160,7 @@
       var steps = 8, pts = [];
       for (var i = 0; i <= steps; i++) {
         var t = i / steps;
-        var ej = (i === 0 || i === steps) ? (r() - 0.5) * 12 : 0;
+        var ej = i === 0 ? r() * 7 : i === steps ? -r() * 7 : 0;
         if (vert) pts.push([x + (r() - 0.5) * 4 + k * 0.6, y + t * h + ej]);
         else pts.push([x + t * w + ej, y + (r() - 0.5) * 4 + k * 0.6]);
       }
@@ -168,7 +168,7 @@
       pts.forEach(function (p) { ctx.lineTo(p[0], p[1]); });
       for (var i2 = steps; i2 >= 0; i2--) {
         var t2 = i2 / steps;
-        var ej2 = (i2 === 0 || i2 === steps) ? (r() - 0.5) * 12 : 0;
+        var ej2 = i2 === 0 ? r() * 7 : i2 === steps ? -r() * 7 : 0;
         if (vert) ctx.lineTo(x + w + (r() - 0.5) * 4 - k * 0.6, y + t2 * h + ej2);
         else ctx.lineTo(x + t2 * w + ej2, y + h + (r() - 0.5) * 4 - k * 0.6);
       }
