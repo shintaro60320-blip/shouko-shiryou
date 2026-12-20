@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>証拠資料メーカー｜古新聞・手紙・調書をPNGで無料｜TRPG ホラー卓</title>
+<meta name="description" content="ホラーTRPGのシナリオや卓で配る証拠資料を、文字を打つだけで画像にできる無料ツール。古新聞の切り抜き（縦書き）・手紙・調書の3種類。〔 〕で囲んだ所は黒塗り、汚れの強さと透明背景も選べます。登録不要・スマホ可・送信しません。">
+<meta property="og:title" content="証拠資料メーカー｜古新聞・手紙・調書をPNGで">
+<meta property="og:description" content="文字を打つだけで、ホラー卓の証拠資料の画像に。縦書きの古新聞・手紙・黒塗りの調書。透明背景でココフォリアにそのまま置けます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shintaro60320-blip.github.io/shouko-shiryou/">
+<meta property="og:image" content="https://shintaro60320-blip.github.io/shouko-shiryou/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://shintaro60320-blip.github.io/shouko-shiryou/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&family=Zen+Kurenaido&family=Yuji+Syuku&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2a2420;--paper:#efe6d2;--red:#a3261d;--line:#cbbd9f}
+*{box-sizing:border-box}
+body{margin:0;background:#1d1a17;color:#efe6d2;font-family:"Shippori Mincho",serif;line-height:1.7}
+header{max-width:980px;margin:0 auto;padding:28px 18px 6px}
+h1{font-size:clamp(22px,5vw,32px);margin:0 0 4px;letter-spacing:.04em}
+.lead{margin:0;color:#cdbf9f;font-size:15px}
+.tag{display:inline-block;font-family:"Special Elite",monospace;color:#d46a5e;border:1px solid #d46a5e;padding:0 8px;font-size:13px;margin-bottom:8px;letter-spacing:.12em}
+main{max-width:980px;margin:0 auto;padding:12px 18px 40px;display:grid;grid-template-columns:1fr;gap:20px}
+@media(min-width:860px){main{grid-template-columns:380px 1fr}}
+@media(max-width:859px){.preview{order:-1;position:static}#save{display:none}}
+@media(min-width:860px){#save2{display:none}}
+input[type=range]{accent-color:#a3261d}
+.panel{background:#2a2520;border:1px solid #3d362e;border-radius:10px;padding:16px}
+label{display:block;font-size:13px;color:#cdbf9f;margin:12px 0 4px}
+input[type=text],textarea,select{width:100%;font:inherit;font-size:16px;padding:9px 10px;border-radius:6px;border:1px solid #4a4238;background:#171411;color:#f3ecdc}
+textarea{resize:vertical;min-height:58px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:14px;padding:6px 10px;border-radius:999px;border:1px solid #4a4238;background:#171411;color:#e9dfc8;cursor:pointer}
+.seg button[aria-pressed=true]{background:#efe6d2;color:#2a2420;border-color:#efe6d2}
+input[type=range]{width:100%}
+.file{display:block;padding:12px;border:1px dashed #6b6052;border-radius:8px;text-align:center;cursor:pointer;color:#e9dfc8}
+.file input{display:none}
+.preview{position:sticky;top:10px;align-self:start}
+canvas{width:100%;height:auto;display:block;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.save{display:block;width:100%;margin-top:14px;font:inherit;font-weight:800;font-size:18px;padding:14px;border:0;border-radius:8px;background:#a3261d;color:#fff;cursor:pointer}
+.note{font-size:13px;color:#a99c83;margin:8px 0 0}
+#out{display:none;margin-top:12px}
+#out img{width:100%}
+section.more{max-width:980px;margin:0 auto;padding:0 18px 30px;color:#d9ceb6;font-size:15px}
+section.more h2{font-size:19px;border-bottom:1px solid #3d362e;padding-bottom:6px}
+section.more a{color:#e8a49b}
+footer{max-width:980px;margin:0 auto;padding:18px;font-size:12px;color:#8f846f}
+footer a{color:inherit}
+</style>
+<style>
+canvas{background:repeating-conic-gradient(#2c2823 0 25%,#24211d 0 50%) 0 0/24px 24px}
+textarea#body{min-height:170px}
+@media(max-width:859px){header{padding:16px 18px 2px}.tag{display:none}.lead{font-size:14px}.preview canvas{max-height:46vh;width:auto;margin:0 auto}.pc-only{display:none}main{gap:12px}}
+@media(min-width:860px){.m-only{display:none}}
+.hint{font-size:12.5px;color:#a99c83;margin:4px 0 0}
+</style>
+</head>
+<body>
+<header>
+<span class="tag">EVIDENCE · FREE</span>
+<h1>証拠資料メーカー</h1>
+<p class="lead">文字を打つだけで古新聞・手紙・調書の画像に。透明背景でココフォリアにも。無料。</p>
+</header>
+<main>
+<div class="panel">
+  <label>資料の種類</label>
+  <div class="seg" id="kind">
+    <button type="button" data-v="shinbun" aria-pressed="true">古新聞</button><button type="button" data-v="tegami" aria-pressed="false">手紙・手記</button><button type="button" data-v="chousho" aria-pressed="false">調書</button>
+  </div>
+  <label for="t1" id="l_t1">見出し</label><input id="t1" type="text" maxlength="30">
+  <div id="w_t2"><label for="t2" id="l_t2">小見出し</label><input id="t2" type="text" maxlength="30"></div>
+  <div class="row">
+    <div><label for="date" id="l_date">日付</label><input id="date" type="text" maxlength="20"></div>
+    <div><label for="sign" id="l_sign">新聞の名前</label><input id="sign" type="text" maxlength="16"></div>
+  </div>
+  <label for="body">本文</label><textarea id="body" maxlength="400"></textarea>
+  <p class="hint">〔 〕で囲んだ所は黒塗りになります（例：〔沼の底〕）。改行もそのまま入ります。</p>
+  <div id="w_pen"><label>筆記具</label>
+  <div class="seg" id="pen"><button type="button" data-v="pen" aria-pressed="true">ペン</button><button type="button" data-v="fude" aria-pressed="false">筆</button></div></div>
+  <div id="w_mark"><label>判子</label>
+  <div class="seg" id="mark"><button type="button" data-v="" aria-pressed="false">なし</button><button type="button" data-v="極秘" aria-pressed="true">極秘</button><button type="button" data-v="閲覧禁止" aria-pressed="false">閲覧禁止</button><button type="button" data-v="写" aria-pressed="false">写</button></div></div>
+  <label>汚れ</label>
+  <div class="seg" id="dirt"><button type="button" data-v="0" aria-pressed="false">なし</button><button type="button" data-v="1" aria-pressed="true">少し</button><button type="button" data-v="2" aria-pressed="false">古い</button><button type="button" data-v="3" aria-pressed="false">ひどい</button></div>
+  <label>背景</label>
+  <div class="seg" id="bg"><button type="button" data-v="clear" aria-pressed="true">透明（盤面に置く）</button><button type="button" data-v="desk" aria-pressed="false">机の上</button></div>
+  <button class="save" id="save2" type="button">画像を保存（PNG）</button>
+  <p class="note m-only">文字はこの端末の中だけで処理します（送信しません）。iPhone で保存できない時は、出てきた画像を長押し→「写真に保存」。</p>
+</div>
+<div class="preview">
+  <canvas id="cv" width="1200" height="1600" aria-label="できあがりの見本"></canvas>
+  <button class="save" id="save" type="button">画像を保存（PNG）</button>
+  <p class="note pc-only">文字は、この端末の中だけで処理します（送信しません）。<br>iPhone で保存できない時は、保存後に出る画像を長押し→「写真に保存」。</p>
+  <div id="out"><img id="outimg" alt="保存用の画像"></div>
+</div>
+</main>
+<section class="more">
+<h2>こんな時に</h2>
+<p>・シナリオの導入で「村の失踪事件の新聞記事」を1枚見せたい時。<br>・探索で見つかる「行方不明者の手紙」や「黒塗りの報告書」を、その場で用意したい時。<br>・画像ソフトが無く、スマホしか無い時。</p>
+<p>保存される画像は 1200×1600 の PNG です。背景を「透明」にすると紙の形だけが残るので、ココフォリアの前景やカードとしてそのまま置けます。</p>
+<h2>文書を作り込みたい時は</h2>
+<p>Word で打ち替えられる<a href="https://aprie.booth.pm/items/9457467">ホラーTRPGの証拠資料テンプレ（供述調書・カルテ・手記）</a>を BOOTH で出しています（無料版あり）。ほかに、ココフォリアに置ける<a href="https://aprie.booth.pm/items/9456976">動く警告マーカー</a>や、Discord のリアクション用の<a href="https://aprie.booth.pm/items/9457267">ホラー卓の進行スタンプ</a>も。探索者の紹介画像は<a href="https://shintaro60320-blip.github.io/tansakusha-card/">探索者紹介カードメーカー</a>でどうぞ。</p>
+</section>
+<footer>オーダーメイドのアプリ工房 アプリエ｜この道具は生成AIを使って作り、動作を確かめています。特定の TRPG 作品・出版社の公式の物ではなく、関係もありません。作った画像は、シナリオの配布物・配信・SNS などご自由にお使いください（商用可・クレジット不要）。入っている文例も自由に書き換えてください。　<a href="https://shintaro60320-blip.github.io/">ほかの無料ツール</a><img src="https://hits.sh/shintaro60320-blip.github.io/shouko-shiryou.svg" alt="" width="1" height="1" style="position:absolute;left:-9999px"></footer>
+<script src="app.js"></script>
+</body>
+</html>
