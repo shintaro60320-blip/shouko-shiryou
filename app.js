@@ -44,8 +44,8 @@
     var out = [], black = false;
     for (var i = 0; i < text.length; i++) {
       var c = text[i];
-      if (c === '〔' || c === '[') { black = true; continue; }
-      if (c === '〕' || c === ']') { black = false; continue; }
+      if ('〔[［'.indexOf(c) >= 0 && /[〕\]］]/.test(text.slice(i))) { black = true; continue; }
+      if ('〕]］'.indexOf(c) >= 0 && black) { black = false; continue; }
       out.push({ c: c, b: black });
     }
     return out;
@@ -232,8 +232,11 @@
   }
 
   // 右上 (xr, yt) から左へ列を並べる。戻り値＝使った列数
+  var over = false; // 紙に入りきらない文があった時の印（画面で知らせる）
+  function filled(a) { return a.some(function (l) { return l.some(function (t) { return t.b || !/\s/.test(t.c); }); }); }
   function vText(toks, xr, yt, s, per, gap, color, seed, maxCols) {
     var cols = vColumns(toks, per), used = 0;
+    if (maxCols && filled(cols.slice(maxCols))) over = true;
     ctx.fillStyle = color;
     for (var ci = 0; ci < cols.length; ci++) {
       if (maxCols && ci >= maxCols) break;
@@ -274,6 +277,7 @@
 
   function hText(toks, x, y, maxW, lh, color, seed, maxLines) {
     var lines = hLines(toks, maxW);
+    if (maxLines && filled(lines.slice(maxLines))) over = true;
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     lines.forEach(function (ln, li) {
       if (maxLines && li >= maxLines) return;
@@ -361,10 +365,21 @@
     var x = 120, y = 70, w = 960, h = 1460, ink = state.pen === 'fude' ? 'rgba(26,22,18,.9)' : 'rgba(34,46,72,.9)';
     paper(x, y, w, h, '#ece4d0', '#d6c7a6', 4, 23);
     var font = state.pen === 'fude' ? FUDE : PEN;
-    var s = 46, gap = 30, top = y + 120, bot = y + h - 130;
-    var per = Math.floor((bot - top) / (s * 1.04));
+    var s = 48, gap, per, right = x + w - 90, nCols, toks, top = y + 120, bot = y + h - 130;
+    function add(t) { toks = toks.concat(tokens(t)); }
+    // 入りきらない時は、字を少しずつ小さくして収める（30px まで）
+    do {
+      s -= 2; gap = Math.round(s * 0.65); toks = [];
+      per = Math.floor((bot - top) / (s * 1.04)); nCols = Math.floor((right - (x + 90)) / (s + gap));
+      if (val('t1')) { add(val('t1')); add('\n\n'); }
+      add(val('body') || '');
+      if (val('date') || val('sign')) {
+        add('\n\n');
+        if (val('date')) add('　　　　' + val('date'));
+        if (val('sign')) { add('\n'); var pad = Math.max(0, per - val('sign').length - 1); add(new Array(pad + 1).join('　') + val('sign')); }
+      }
+    } while (s > 30 && vColumns(toks, per).length > nCols);
     // 便箋の罫（縦）
-    var right = x + w - 90, nCols = Math.floor((right - (x + 90)) / (s + gap));
     ctx.save(); ctx.strokeStyle = 'rgba(160,60,50,.35)'; ctx.lineWidth = 1.5;
     for (var i = 0; i <= nCols; i++) {
       var lx = right - i * (s + gap) + gap / 2;
@@ -372,15 +387,6 @@
     }
     ctx.strokeRect(x + 60, y + 90, w - 120, h - 180);
     ctx.restore();
-    var toks = [];
-    function add(t) { toks = toks.concat(tokens(t)); }
-    if (val('t1')) { add(val('t1')); add('\n\n'); }
-    add(val('body') || '');
-    if (val('date') || val('sign')) {
-      add('\n\n');
-      if (val('date')) add('　　　　' + val('date'));
-      if (val('sign')) { add('\n'); var pad = Math.max(0, per - val('sign').length - 1); add(new Array(pad + 1).join('　') + val('sign')); }
-    }
     ctx.font = '500 ' + s + 'px ' + font;
     vText(toks, right, top, s, per, gap, ink, 13, nCols);
     // インクのにじみ（汚れ2以上）
@@ -404,19 +410,20 @@
     // 表題
     ctx.textAlign = 'center'; ctx.font = '800 56px ' + MIN;
     var t1 = val('t1') || '';
-    var fs = 56; while (fs > 36 && ctx.measureText(t1).width > R - L) { fs -= 2; ctx.font = '800 ' + fs + 'px ' + MIN; }
+    var fs = 56; while (fs > 24 && ctx.measureText(t1).width > R - L) { fs -= 2; ctx.font = '800 ' + fs + 'px ' + MIN; }
     ctx.fillText(t1, x + w / 2, y + 250);
     ctx.fillRect(L, y + 285, R - L, 3); ctx.fillRect(L, y + 294, R - L, 1);
     // 作成者
     ctx.textAlign = 'right'; ctx.font = '500 30px ' + MIN;
     if (val('sign')) ctx.fillText(val('sign'), R, y + 350);
     // 本文の罫線
-    var lh = 64, by = y + 450, rows = Math.floor((y + h - 120 - by) / lh);
+    var bt = tokens(val('body') || ''), bf = 38, lh, by = y + 450, rows;
+    do { bf -= 2; lh = Math.round(bf * 1.78); rows = Math.floor((y + h - 120 - by) / lh); ctx.font = '500 ' + bf + 'px ' + MIN; } while (bf > 26 && hLines(bt, R - L - 12).length > rows);
     ctx.save(); ctx.strokeStyle = 'rgba(80,70,55,.35)'; ctx.lineWidth = 1;
     for (var i = 0; i <= rows; i++) { ctx.beginPath(); ctx.moveTo(L, by + 14 + i * lh); ctx.lineTo(R, by + 14 + i * lh); ctx.stroke(); }
     ctx.restore();
-    ctx.font = '500 36px ' + MIN;
-    hText(tokens(val('body') || ''), L + 6, by, R - L - 12, lh, ink, 19, rows);
+    ctx.font = '500 ' + bf + 'px ' + MIN;
+    hText(bt, L + 6, by, R - L - 12, lh, ink, 19, rows);
     if (state.mark) stamp(state.mark, L + 110, y + 140, state.mark.length > 2 ? 44 : 58, -0.12, '#a3261d');
     dirtOver(x, y, w, h, 57, [['h', 0.5]]);
   }
@@ -457,7 +464,9 @@
     ctx.fillStyle = '#1b1e24'; ctx.fillRect(sx, sy + 100, sw, 110);
     ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(sx, sy + 209, sw, 1);
     ctx.fillStyle = '#9aa0aa'; ctx.font = '500 40px ' + GOTH; ctx.textAlign = 'left'; ctx.fillText('‹', sx + 34, sy + 155);
-    ctx.fillStyle = '#f2f3f5'; ctx.font = '700 36px ' + GOTH; ctx.textAlign = 'center'; ctx.fillText(val('t1') || '', sx + sw / 2, sy + 155);
+    ctx.fillStyle = '#f2f3f5'; ctx.font = '700 36px ' + GOTH; ctx.textAlign = 'center';
+    for (var nf = 36; nf > 18 && ctx.measureText(val('t1') || '').width > sw - 200;) { nf -= 2; ctx.font = '700 ' + nf + 'px ' + GOTH; }
+    ctx.fillText(val('t1') || '', sx + sw / 2, sy + 155);
     // 日付の区切り
     var y = sy + 270;
     if (val('date')) {
@@ -481,6 +490,7 @@
     var start = 0; while (total > bottom - y && start < items.length - 1) { total -= items[start].h + 22; start++; }
     var tm = /^(\d{1,2}):(\d{2})$/.exec((val('t2') || '').trim()), times = [];
     if (tm) { var mm = +tm[1] * 60 + +tm[2] - 1, rt = rng(51); for (var ti = items.length - 1; ti >= 0; ti--) { var m2 = (mm + 1440) % 1440; times[ti] = Math.floor(m2 / 60) + ':' + ('0' + m2 % 60).slice(-2); mm -= rt() < 0.5 ? 0 : 1 + Math.floor(rt() * 3); } }
+    if (start > 0 || total > bottom - y) over = true;
     for (var i = start; i < items.length; i++) {
       var it = items[i], bw = it.w + 48, bx = it.me ? sx + sw - 40 - bw : sx + 40 + (it.me ? 0 : 0);
       if (!it.me && (i === start || items[i - 1].me)) {
@@ -557,7 +567,7 @@
   function draw() { ensureFonts(); realDraw(); }
 
   function realDraw() {
-    ctx.clearRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H); over = false;
     if (state.bg === 'desk') {
       var g = ctx.createLinearGradient(0, 0, W, H);
       g.addColorStop(0, '#3a2a1e'); g.addColorStop(1, '#1f1610');
@@ -570,6 +580,7 @@
     else if (state.kind === 'tegami') drawTegami();
     else if (state.kind === 'chat') drawChat();
     else drawChousho();
+    $('over').textContent = !over ? '' : state.kind === 'chat' ? '画面に入りきらないので、古い発言から隠れています。全部見せたい時は、2枚に分けてください。' : '文が長く、紙に入りきらない所があります。短くするか、2枚に分けてください。';
   }
 
   // ---------- 画面 ----------
@@ -578,14 +589,26 @@
     $('l_t1').textContent = L[0]; $('l_t2').textContent = L[1]; $('l_date').textContent = L[2]; $('l_sign').textContent = L[3];
     $('w_t2').style.display = state.kind === 'tegami' ? 'none' : '';
     $('hint_chat').style.display = state.kind === 'chat' ? '' : 'none';
+    $('hint_kuro').style.display = state.kind === 'chat' ? 'none' : '';
     $('w_pen').style.display = state.kind === 'tegami' ? '' : 'none';
     $('w_mark').style.display = state.kind === 'chousho' ? '' : 'none';
   }
+  // 種類を切り替えても、打った文が消えないように、種類ごとに覚えておく（この画面を開いている間だけ）
+  var drafts = {}, shown = null;
   function loadPreset() {
-    var p = PRESET[state.kind];
+    if (shown && shown !== state.kind) {
+      drafts[shown] = {};
+      ['t1', 't2', 'date', 'sign', 'body'].forEach(function (k) { drafts[shown][k] = $(k).value; });
+    }
+    if (shown === state.kind) return;
+    shown = state.kind;
+    var p = drafts[state.kind] || PRESET[state.kind];
     ['t1', 't2', 'date', 'sign', 'body'].forEach(function (k) { $(k).value = p[k]; });
   }
 
+  // 直した後に、前に保存した画像が残らないようにする
+  function changed() { $('out').style.display = 'none'; draw(); }
+  $('toTop').addEventListener('click', function () { cv.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   function seg(id, key, after) {
     var box = $(id);
     box.addEventListener('click', function (e) {
@@ -593,13 +616,13 @@
       box.querySelectorAll('button').forEach(function (x2) { x2.setAttribute('aria-pressed', x2 === b ? 'true' : 'false'); });
       state[key] = b.getAttribute('data-v');
       if (after) after();
-      draw();
+      changed();
     });
   }
   state.mark = '極秘';
   seg('kind', 'kind', function () { setLabels(); loadPreset(); });
   seg('dirt', 'dirt'); seg('bg', 'bg'); seg('pen', 'pen'); seg('mark', 'mark');
-  document.querySelectorAll('input[type=text],textarea').forEach(function (el) { el.addEventListener('input', draw); });
+  document.querySelectorAll('input[type=text],textarea').forEach(function (el) { el.addEventListener('input', changed); });
 
   function doSave() {
     draw();
